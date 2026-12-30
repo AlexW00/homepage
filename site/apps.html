@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apps by Alex Weichart</title>
+<meta name="description" content="Apps for iPhone, iPad, the Mac and the web.">
+<link rel="canonical" href="https://alex.weichart.de/apps.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Apps by Alex Weichart">
+<meta property="og:description" content="Apps for iPhone, iPad, the Mac and the web.">
+<meta property="og:url" content="https://alex.weichart.de/apps.html">
+<meta property="og:image" content="https://alex.weichart.de/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+<div class="word"><a href="./">Weichart</a><i>/</i>Apps</div>
+<nav aria-label="Pages">
+<a data-key="1" href="./"><span class="mono">[1]</span>Index</a>
+<a data-key="2" href="apps.html" aria-current="page"><span class="mono">[2]</span>Apps</a>
+<a data-key="3" href="about.html"><span class="mono">[3]</span>About</a>
+</nav>
+</header>
+<main></main>
+<script src="data.js?v=1"></script><script src="frames.js?v=1"></script>
+<script>
+// Each shelf is one kind of device, and its frames have that device's shape and size.
+// Apps that also run on iPad take a wide tile, and each shares its row with an iPhone-only app.
+const phone = WORK.filter(w => kindOf(w) === "iphone"), both = phone.filter(w => w.on.includes("ipad")), solo = phone.filter(w => !w.on.includes("ipad"));
+both.sort((a, b) => b.name.startsWith("Hibi") - a.name.startsWith("Hibi"));
+const pairs = both.flatMap((w, i) => [[w, "w8"], solo[i] && [solo[i], "w4"]]).filter(Boolean);
+const half = k => WORK.filter(w => kindOf(w) === k).map(w => [w, "w6"]);
+const old = WORK.filter(w => ["web", "code"].includes(kindOf(w))).map(w => [w, "w6"]);
+const SHELVES = [["iPhone and iPad", pairs], ["Mac", half("mac")], ["Web and open source", old]];
+// apps.html?mobile shows only the iPhone and iPad apps, for the links on Instagram and TikTok.
+const mobile = new URLSearchParams(location.search).has("mobile");
+const main = document.querySelector("main");
+for (const [title, items] of mobile ? SHELVES.slice(0, 1) : SHELVES) {
+  const s = document.createElement("section"); s.className = "shelf";
+  const h = document.createElement("h2"); h.textContent = title;
+  const g = document.createElement("div"); g.className = "tiles";
+  for (const [w, width] of items) {
+    const a = document.createElement("a"); a.className = "tile " + width; a.href = w.url; a.target = "_blank"; a.rel = "noopener";
+    const pic = document.createElement("div"); pic.className = "pic"; pic.append(...framesFor(w));
+    const m = document.createElement("div"); m.className = "meta mono soft"; m.innerHTML = `<span>${whereOf(w)}, ${w.when}</span><span>${w.go}</span>`;
+    const t = document.createElement("div"); t.className = "t"; t.textContent = w.name;
+    const d = document.createElement("div"); d.className = "soft"; d.textContent = w.what;
+    a.append(pic, m, t, d); g.append(a);
+  }
+  s.append(h, g); main.append(s);
+}
+const refit = () => document.querySelectorAll(".pic").forEach(fit);
+refit(); addEventListener("resize", refit);
+document.querySelectorAll(".frame").forEach(f => watch.observe(f));
+</script>
+</body>
+</html>

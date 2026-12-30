@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alex Weichart</title>
+<meta name="description" content="Apps for iPhone, iPad and the Mac, and a few things for the web.">
+<link rel="canonical" href="https://alex.weichart.de/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Alex Weichart">
+<meta property="og:description" content="Apps for iPhone, iPad and the Mac, and a few things for the web.">
+<meta property="og:url" content="https://alex.weichart.de/">
+<meta property="og:image" content="https://alex.weichart.de/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="39Me82u9XPQQkVT8LBb6kd4-7JkFtCDq7DloPVsVdTU">
+<link rel="stylesheet" href="style.css?v=1">
+<!-- The meadow needs these two. Fetching them early lets it grow sooner. Keep the script address the same as below. -->
+<link rel="preload" href="fonts/commit-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="art/meadow.js?v=1" as="script">
+</head>
+<body>
+<header>
+<div class="word"><a href="./">Weichart</a></div>
+<nav aria-label="Pages">
+<a data-key="1" href="./" aria-current="page"><span class="mono">[1]</span>Index</a>
+<a data-key="2" href="apps.html"><span class="mono">[2]</span>Apps</a>
+<a data-key="3" href="about.html"><span class="mono">[3]</span>About</a>
+</nav>
+</header>
+<main class="index">
+<div class="stage" aria-hidden="true"><div class="plant"></div><div class="show"></div></div>
+<div class="body">
+<p class="intro">I’m Alex, an indie developer in Japan. I make apps for iPhone, iPad and the Mac, and a few things for the web. Here is most of it.</p>
+<div class="cols mono" role="group" aria-label="Show only"><span></span><span></span></div>
+<div class="scroll"><div class="list"></div>
+<p class="foot mono"><a href="https://github.com/AlexW00">More on GitHub</a></p></div>
+</div>
+</main>
+<script src="data.js?v=1"></script><script src="frames.js?v=1"></script>
+<script>
+const $ = q => document.querySelector(q), stage = $(".stage"), plant = $(".plant"), show = $(".show"), list = $(".list"), cols = $(".cols");
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+// The meadow. It has one stem for each project, and a project's devices open on its stem.
+// The meadow draws the devices in characters. The page lays each screen over its place: glass() below.
+// For checks: ?open=3&ms=200 holds project 3 at 200 ms into opening (&fold=1 into folding), ?at=10 holds the wind, ?still=1 is the still version.
+const ask = new URLSearchParams(location.search), num = k => ask.has(k) ? +ask.get(k) : undefined;
+let art = null;
+const panes = new Map();
+function glass(i, a, rects) {
+  let p = panes.get(i);
+  if (a <= 0 || !rects) { if (p) { p.remove(); panes.delete(i); } return; }
+  if (!p) {
+    p = make("div");
+    p.append(...WORK[i].screens.map(s => glassFor(s, `${WORK[i].name} on ${KINDS[s.kind]}`)));
+    panes.set(i, p); show.append(p);
+  }
+  [...p.children].forEach((g, k) => {
+    const r = rects[k];
+    g.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+    if (i === shown || ask.has("open")) g.play();
+  });
+  p.style.opacity = a;
+}
+const s = make("script"); s.src = "art/meadow.js?v=1";
+s.onload = () => {
+  art = window.ART.mount(plant, {
+    still: still_ || ask.get("still") === "1", count: WORK.length, glass, at: num("at"),
+    devices: WORK.map(w => w.screens.map(s => ({ kind: s.kind, r: s.r, host: hostOf(w.url) }))),
+    hold: ask.has("open") ? { open: num("open"), ms: num("ms") ?? 2000, fold: ask.has("fold") } : null,
+    gust: ask.has("gust") ? { speed: num("gust") || 600, ms: num("ms") ?? 0 } : null,
+  });
+};
+document.body.append(s);
+let sized; addEventListener("resize", () => { clearTimeout(sized); sized = setTimeout(() => art && art.resize(), 150); });
+
+// With a mouse: pointing at a project opens it on its stem. By touch: a tap opens it in place.
+// The stem answers at once. The device opens when the pointer has rested for a moment,
+// so that moving down the list stays light.
+const wide = matchMedia("(min-width: 861px)");
+let shown = null, rest;
+function put(i) {
+  if (shown === i) return;
+  shown = i;
+  clearTimeout(rest);
+  panes.forEach((p, k) => { if (k !== i) [...p.children].forEach(g => g.pause()); });
+  if (!art) return;
+  art.point(i); art.open(null);
+  if (i == null) return;
+  for (const s of WORK[i].screens) new Image().src = s.img;      // the still is ready when the device has opened
+  rest = setTimeout(() => art.open(i), 90);
+}
+function build() {
+  put(null); list.replaceChildren();
+  WORK.forEach((w, i) => {
+    const row = make(wide.matches ? "a" : "button", "row"); row.dataset.on = w.on.join(" ");
+    if (wide.matches) {
+      Object.assign(row, { href: siteOf(w), target: "_blank", rel: "noopener" });
+      row.setAttribute("aria-label", `${w.name}: ${w.what}. ${whereOf(w)}, ${w.when}`);
+      const n = make("span"); n.append(make("b", "", w.name), make("span", "what", w.what));
+      row.append(make("span", "y mono soft", w.when), n, ...Object.keys(KINDS).map(k => make("span", "m mono", w.on.includes(k) ? "x" : "")));
+      row.onmouseenter = row.onfocus = () => put(i); row.onblur = () => put(null);
+      list.append(row); return;
+    }
+    const box = make("div", "item"), inner = make("div", "inner"), panel = make("div", "panel"), pic = make("div", "pic");
+    row.setAttribute("aria-expanded", "false"); row.append(make("b", "", w.name), make("span", "sign mono", "[+]"), make("span", "what", w.what));
+    panel.inert = true; panel.append(inner); box.append(row, panel); list.append(box);
+    row.onclick = () => {
+      const open = !box.classList.contains("open");
+      if (!inner.childNodes.length) {
+        const a = make("a", "", w.site ? "Website" : w.go); Object.assign(a, { href: siteOf(w), target: "_blank", rel: "noopener" });
+        const m = make("p", "meta mono"); m.append(make("span", "soft", `${whereOf(w)}, ${w.when}`), a);
+        pic.append(...framesFor(w)); inner.append(pic, m); fit(pic); pic.querySelectorAll(".frame").forEach(f => watch.observe(f));
+      }
+      box.classList.toggle("open", open); panel.inert = !open; row.setAttribute("aria-expanded", open); row.querySelector(".sign").textContent = open ? "[-]" : "[+]";
+    };
+  });
+}
+list.onmouseleave = () => { if (wide.matches) put(null); };
+wide.addEventListener("change", build); build();
+
+// On a computer only the table scrolls. The wheel moves it from anywhere on the page.
+const scroll = $(".scroll");
+addEventListener("wheel", e => { if (wide.matches && !e.ctrlKey && !scroll.contains(e.target)) scroll.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; }, { passive: true });
+const edges = () => { scroll.classList.toggle("up", scroll.scrollTop > 2); scroll.classList.toggle("down", scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 2); };
+scroll.addEventListener("scroll", edges, { passive: true }); addEventListener("resize", edges); edges();
+
+let only = null;
+for (const [k, label] of Object.entries(KINDS)) {
+  const b = make("button", "", label); b.setAttribute("aria-pressed", "false");
+  b.onclick = () => {
+    only = only === k ? null : k;
+    cols.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b && !!only)));
+    list.querySelectorAll(".row").forEach(r => r.hidden = !!only && !r.dataset.on.split(" ").includes(only));
+    scroll.scrollTop = 0; edges();
+  };
+  cols.append(b);
+}
+</script>
+</body>
+</html>
