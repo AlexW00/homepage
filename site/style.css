@@ -82,8 +82,8 @@ header nav a[aria-current] { text-decoration: underline; text-underline-offset: 
 .about figcaption { margin-top: 8px; }
 .about a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
-/* Only inside TikTok and Instagram, when Safari could not be opened */
-.hint { position: fixed; z-index: 9; inset: calc(16px + env(safe-area-inset-top)) 16px auto; padding: 14px 18px; border-radius: 14px; background: var(--ink); color: var(--paper); text-align: center; }
+/* Only inside TikTok and Instagram. It stays in view, as it is the way to the App Store. */
+.hint { position: sticky; z-index: 9; top: calc(12px + env(safe-area-inset-top)); margin: 12px auto 0; max-width: 460px; padding: 12px 16px; border-radius: 14px; background: var(--ink); color: var(--paper); text-align: center; }
 
 /* Page not found */
 .lost { margin-top: 18vh; text-align: center; }

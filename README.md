@@ -4,7 +4,7 @@ Alex's homepage: an index of the apps and projects, an apps page and an about pa
 
 - `data.js` is the one list behind the index and the apps page. Add a project there.
 - `art/meadow.js` draws the meadow and the devices in characters.
-- `apps.html?mobile` shows only the iPhone and iPad apps, for links in a bio. `&c=tiktok` or `&c=instagram` names the source for App Store Connect.
+- `apps.html?mobile` shows only the iPhone and iPad apps, for links in a bio. `&c=tiktok` or `&c=instagram` names the source for App Store Connect. apps.weichart.de sends its visitors from TikTok, Instagram and X to this page.
 - After a change to a script or the styles, raise `?v=` in every page.
 
 ## Look at it

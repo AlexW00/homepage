@@ -94,16 +94,15 @@ addEventListener("keydown", e => {
 });
 
 // The browsers inside TikTok and Instagram block App Store pages. Other apps open them fine.
-// So the link goes to Safari. If that is blocked too, a note says how to get out by hand.
+// So the link goes to Safari. That can be blocked too, so a note on top says how to get out by hand.
 const inApp = /musical_ly|BytedanceWebview|TikTok|trill|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
-if (inApp) addEventListener("click", e => {
-  const a = e.target.closest('a[href^="https://apps.apple.com/"]'); if (!a) return;
-  e.preventDefault();
-  location.href = "x-safari-" + a.href;
-  setTimeout(() => {
-    if (document.visibilityState !== "visible" || document.querySelector(".hint")) return;
-    const p = document.createElement("p"); p.className = "hint"; p.setAttribute("role", "status");
-    p.innerHTML = "To open an app in the App Store, tap <b>•••</b> at the top right and choose <b>Open in browser</b>.";
-    document.body.append(p);
-  }, 1200);
-});
+if (inApp) {
+  const p = document.createElement("p"); p.className = "hint"; p.setAttribute("role", "note");
+  p.innerHTML = "To open an app in the App Store, tap <b>•••</b> at the top right and choose <b>Open in browser</b>.";
+  document.body.prepend(p);
+  addEventListener("click", e => {
+    const a = e.target.closest('a[href^="https://apps.apple.com/"]'); if (!a) return;
+    e.preventDefault();
+    location.href = "x-safari-" + a.href;
+  });
+}
