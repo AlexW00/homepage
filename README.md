@@ -6,7 +6,6 @@ Alex's homepage: an index of the apps and projects, an apps page and an about pa
 - `art/meadow.js` draws the meadow and the devices in characters.
 - `apps.html?mobile` shows only the iPhone and iPad apps, for links in a bio. `&c=tiktok` or `&c=instagram` names the source for App Store Connect.
 - After a change to a script or the styles, raise `?v=` in every page.
-- Clips of Taiko, Afield and Slate are filmed pages. Their sources are in `~/Studio/media/WIP/homepage-2026-12-30/site7/demo`.
 
 ## Look at it
 
