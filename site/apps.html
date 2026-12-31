@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://alex.weichart.de/apps.html">
 <meta property="og:image" content="https://alex.weichart.de/img/share.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header>
@@ -27,7 +27,7 @@
 </nav>
 </header>
 <main></main>
-<script src="data.js?v=2"></script><script src="frames.js?v=2"></script>
+<script src="data.js?v=3"></script><script src="frames.js?v=3"></script>
 <script>
 // Each shelf is one kind of device, and its frames have that device's shape and size.
 // Apps that also run on iPad take a wide tile, and each shares its row with an iPhone-only app.
@@ -40,6 +40,15 @@ const SHELVES = [["iPhone and iPad", pairs], ["Mac", half("mac")], ["Web and ope
 // apps.html?mobile shows only the iPhone and iPad apps, for the links on Instagram and TikTok.
 const mobile = new URLSearchParams(location.search).has("mobile");
 const main = document.querySelector("main");
+function showTrailer(w) {
+  const box = document.createElement("dialog"); box.className = "film"; box.setAttribute("aria-label", `${w.name} trailer`);
+  const v = document.createElement("video"); Object.assign(v, { src: w.trailer, poster: w.trailer.replace(".mp4", ".jpg"), controls: true, playsInline: true });
+  const x = document.createElement("button"); x.className = "mono"; x.textContent = "Close"; x.onclick = () => box.close();
+  box.append(v, x); document.body.append(box);
+  box.onclick = e => { if (e.target === box) box.close(); };
+  box.onclose = () => { v.pause(); box.remove(); };
+  box.showModal(); v.play().catch(() => {});
+}
 for (const [title, items] of mobile ? SHELVES.slice(0, 1) : SHELVES) {
   const s = document.createElement("section"); s.className = "shelf";
   const h = document.createElement("h2"); h.textContent = title;
@@ -50,7 +59,13 @@ for (const [title, items] of mobile ? SHELVES.slice(0, 1) : SHELVES) {
     const m = document.createElement("div"); m.className = "meta mono soft"; m.innerHTML = `<span>${whereOf(w)}, ${w.when}</span><span>${w.go}</span>`;
     const t = document.createElement("div"); t.className = "t"; t.textContent = w.name;
     const d = document.createElement("div"); d.className = "soft"; d.textContent = w.what;
-    a.append(pic, m, t, d); g.append(a);
+    a.append(pic, m, t, d);
+    if (!w.trailer) { g.append(a); continue; }
+    // A button can't sit inside a link, so the tile and its button share a cell.
+    const cell = document.createElement("div"); cell.className = width; a.className = "tile";
+    const b = document.createElement("button"); b.className = "watch"; b.textContent = "Watch the trailer";
+    b.setAttribute("aria-label", `Watch the ${w.name} trailer`); b.onclick = () => showTrailer(w);
+    cell.append(a, b); g.append(cell);
   }
   s.append(h, g); main.append(s);
 }

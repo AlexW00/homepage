@@ -70,6 +70,12 @@ header nav a[aria-current] { text-decoration: underline; text-underline-offset: 
 .tile:hover .t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .pic { background: var(--tile); border-radius: 18px; height: 480px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
 .tile .meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.watch { font: inherit; color: var(--leaf-text); background: none; border: 0; padding: 8px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.watch:hover { color: var(--ink); }
+.film { width: min(1200px, 100vw - 32px, (100dvh - 110px) * 16 / 9); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: none; overflow: visible; }
+.film::backdrop { background: rgb(26 26 26 / .82); }
+.film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--paper); }
+.film button { display: block; margin: 8px auto 0; padding: 12px 20px; color: var(--paper); background: none; border: 0; cursor: pointer; }
 .w8 { grid-column: span 8; } .w6 { grid-column: span 6; } .w4 { grid-column: span 4; }
 
 /* About */
